@@ -2,7 +2,7 @@
 
 # Appendix B. OS command injection
 
-> **Beyond the core scope.** Outside the listed scope of the first assessment, so revise it after the core topics. It still matters for the final assessment and the project.
+> **Final assessment topic.** Core points are in [README topic 12](../README.md#12-os-command-injection); this page adds the lab detail.
 
 ## How it happens ★★★
 

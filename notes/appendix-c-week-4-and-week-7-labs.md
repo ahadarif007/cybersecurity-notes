@@ -2,7 +2,7 @@
 
 # Appendix C. Week 4 and Week 7 labs
 
-> **Beyond the core scope.** Outside the listed scope of the first assessment, so revise it after the core topics. It still matters for the final assessment and the project.
+> **Final assessment topics.** Week 4 supports [the 80/20 core](../README.md#the-8020-core) (the server decides); Week 7 supports [README topic 11](../README.md#11-sql-injection).
 
 ## Week 4: "The server decides" (what comes in) ★★
 

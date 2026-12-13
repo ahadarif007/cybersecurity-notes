@@ -2,7 +2,7 @@
 
 # Appendix A. SQL injection
 
-> **Beyond the core scope.** Outside the listed scope of the first assessment, so revise it after the core topics. It still matters for the final assessment and the project.
+> **Final assessment topic.** Core points are in [README topic 11](../README.md#11-sql-injection); this page adds the lab detail.
 
 ## How it happens ★★★
 

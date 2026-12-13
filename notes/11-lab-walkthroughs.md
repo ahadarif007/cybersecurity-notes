@@ -2,7 +2,7 @@
 
 # 11. Lab walkthroughs
 
-The labs below support the core topics. Week 5 → [information disclosure](../README.md#7-information-disclosure-and-safe-failure). Week 2 → [data hiding](../README.md#3-data-hiding). Week 6 → [authentication](../README.md#9-authentication-and-password-storage) and [sessions](../README.md#10-sessions-cookies-and-access-control). The CTFs → disclosure and access control.
+The labs below support the core topics. Week 5 → [information disclosure](../README.md#7-information-disclosure-and-safe-failure). Week 2 → [data hiding](../README.md#3-data-hiding). Week 6 → [authentication](../README.md#9-authentication-and-password-storage) and [sessions](../README.md#10-sessions-cookies-and-access-control). The CTFs → disclosure and access control. Week 10 → [static tools](../README.md#static-analysis-tools-week-10-lab-). Week 11 → [automation](../README.md#16-automating-security-tasks). Week 12 → [YARA](../README.md#15-writing-yara-rules).
 
 ## Week 5: "What goes out" ★★★
 
@@ -55,6 +55,34 @@ This is the hands-on version of sections [9](../README.md#9-authentication-and-p
 
 - **Retesting tip:** reset the data before retesting a denied refund. Otherwise a duplicate-refund `409` could hide whether the permission check works.
 - **Lab Argon2id profile:** OWASP minimum, m = 19,456 KiB (19 MiB), t = 2, p = 1, a 16-byte salt and a 32-byte hash.
+
+## Week 10: Static analysis tools ★★
+
+Four tools run over the same code, each seeing a different slice: **ESLint** (risky calls such as `exec`, `eval`), **Semgrep** (project rules, e.g. request data reaching a database call), **Gitleaks** (keys in files and Git history), **npm audit** (libraries with known flaws). None of them sees missing checks or ownership rules; those need dynamic testing (curl, ZAP) or a reviewer. Treat each finding as a claim to verify: can outside data reach this line, and what harm could follow?
+
+## Week 11: Log it, then catch it ★★★
+
+| Part | What you did | Lesson |
+|---|---|---|
+| **A. Windows logs** | Checked `auditpol` (Logon: Success and Failure), created test accounts, made failed logons, read 4625 in Event Viewer, exported and counted with `Group-Object` | No audit, no event. Sub status `0xC000006A` = wrong password, `0xC0000064` = unknown name (attacker does not know the accounts). Delete test accounts afterwards |
+| **B. Make the shop log** | Added `login_success`, `access_denied` (reason `not_signed_in` / `not_staff`), `admin_action`, `password_reset_requested`; a check confirmed who, what, when, from where | The login that worked is the most important line. Never log a password or reset code |
+| **B. The proxy problem** | Every failure showed the proxy's address `10.77.0.2` | Proxy sends `X-Forwarded-For`; app trusts **exactly one** proxy (`trustProxy: 1`) |
+| **B. Forging the header** | With `trustProxy: true`, a forger appeared as 15 made-up addresses and the office's count doubled | Trusting the whole header lets the visitor choose which address the log blames |
+| **C. Detector** | Started at "10+ failures per source"; added a time window, then a distinct-account count, then "failures followed by a success" | Rate beats total; two weak signals together beat one; success after failures shows who got in |
+
+**Guessing vs spraying:** a guesser tries many passwords on **one** account; a sprayer tries one password on **many** accounts and stays under each account's limit, so count distinct accounts per source.
+
+## Week 12: YARA, the Tarn family ★★★
+
+| Exercise | Rule | Result |
+|---|---|---|
+| **1. Naive** | `$name = "TARN"` | Matched two samples **and** a threat-report text file (false positive). Fixed by adding `uint16(0) == 0x5A4D` |
+| **2. Marker** | Hex `{ DE C0 AD 0B ?? ?? 54 4E }` + MZ + `filesize < 200KB` | Caught a third variant (sample_c) the name rule missed |
+| **3. Imports** | `pe.imports` of `WriteProcessMemory`, `CreateRemoteThread`, `InternetOpenA` | Behaviour-based: 3 samples |
+| **4. Packed** | `pe.number_of_imports < 3` and a `.pack0` section with entropy > 7.5 | Caught the packed sample whose strings were hidden |
+| **5. Family** | `Ex2_Marker or Ex3_Imports or Ex4_Packed` | All 4 family members, no goodware |
+
+`check.py` compares each rule with the expected files; `yara -s` shows which strings matched and why.
 
 ## CTFs: Nightfall Games and Harbour Dispatch ★
 

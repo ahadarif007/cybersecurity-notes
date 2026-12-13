@@ -12,7 +12,7 @@
 
 ## Contents
 
-**Start here:** [The 80/20 core](#the-8020-core) · [How to write a strong answer](#how-to-write-a-strong-answer)
+**Start here:** [The 80/20 core](#the-8020-core) · [How to write a strong answer](#how-to-write-a-strong-answer) · [Key terms](#key-terms-used-throughout)
 
 **Topics**
 1. [Cybersecurity foundations](#1-cybersecurity-foundations)
@@ -31,6 +31,8 @@
 14. [Malware artefacts and indicators of compromise](#14-malware-artefacts-and-indicators-of-compromise)
 15. [Writing YARA rules](#15-writing-yara-rules)
 16. [Automating security tasks](#16-automating-security-tasks)
+
+**Practise:** [Scenario practice for the written exam](notes/written-practice.md)
 
 **More detail (separate pages):** [Last-minute summary](notes/last-minute-summary.md) · [Final review sheet](notes/13-final-review-sheet.md) · [Lab walkthroughs](notes/11-lab-walkthroughs.md) · [Calculations](notes/12-calculations.md) · [SQL injection in depth](notes/appendix-a-sql-injection.md) · [OS command injection in depth](notes/appendix-b-os-command-injection.md) · [Week 4 and Week 7 labs](notes/appendix-c-week-4-and-week-7-labs.md)
 
@@ -51,6 +53,33 @@ Eight ideas sit behind most of the module. If an answer uses the right one, it i
 | 7 | **Contain and revoke first** | A leaked key or a compromise: cut access and kill credentials before cleaning up |
 | 8 | **Every tool and rule has limits** | Say what it found, what it can't see, and how you tested it (false positives and misses) |
 
+*Idea 2 in the Week 4 lab:* a browser limit such as `max="2"` is bypassed with developer tools, `curl` or a proxy. The server must validate with an allowlist and calculate prices and totals itself.
+
+### Idea 1 in practice: what evidence shows, and what it can't
+
+| Evidence | Shows | Does NOT show |
+|---|---|---|
+| 4625 failures then 4624 success | Logon attempts and a success for an account | Who was at the keyboard |
+| Source IP address | Where the connection came from | A person's identity |
+| New Run key | A program set to start at sign-in | That it is malware, or when it was added |
+| USBSTOR entry | A USB storage device was connected | That any file was copied |
+| SHA-256 mismatch | The bytes changed | Who changed them, when or why |
+| SI/FN timestamp mismatch | An inconsistency | Tampering (copy or restore also explain it) |
+| USN rename record | A file object was renamed | Which person or process did it |
+| Valid digital signature | Who signed it; unchanged since | That it is harmless |
+| Ransom note | The attacker's claims | What was really encrypted or stolen |
+| YARA match / IoC hit | A pattern is present | Compromise, without corroboration |
+
+### Idea 4 in practice: keep data apart from instructions
+
+```text
+Interpreter   UNSAFE: data joined into code          SAFE: data passed separately
+───────────   ─────────────────────────────────      ─────────────────────────────────
+Database      "... LIKE '%" + term + "%'"            "... LIKE ?"  + bound value
+Shell         "ping " + host   (shell=True)          ["ping", "--", host]  (no shell)
+Browser       page HTML += comment                   output encoding for the context
+```
+
 ---
 
 ## How to write a strong answer
@@ -70,6 +99,27 @@ Use the same five steps for almost any question. 🧠 **"What, Why, Example, Lim
 **For "compare" questions:** one line each, then the deciding difference (e.g. authentication = who you are; authorisation = what you may do).
 
 **Precise wording earns marks.** Prefer "reduces", "suggests", "consistent with" to "proves", "always", "eliminates".
+
+---
+
+## Key terms used throughout
+
+| Term | Meaning |
+|---|---|
+| **Least privilege** | Give each user, account or process only the access its task needs |
+| **Persistence** | A way for an attacker or program to survive a reboot (e.g. Run keys, scheduled tasks) |
+| **XSS** (cross-site scripting) | Attacker script injected into a page that other users load |
+| **CSRF** (cross-site request forgery) | Another site makes your browser send an unwanted, authenticated request |
+| **IDOR / BOLA** | Insecure Direct Object Reference / Broken Object Level Authorization: reading another user's record by changing its ID |
+| **BOPLA** | Broken Object Property Level Authorization: reading or changing a field you shouldn't |
+| **WAF** | Web application firewall: filters HTTP traffic; an extra layer, not a fix for code |
+| **ORM** | Object-relational mapper: a library that builds SQL from code objects |
+| **CWE / CVE** | Catalogue of weakness *types* / identifier for one specific known flaw |
+| **MITRE ATT&CK** | Public catalogue of attacker techniques (e.g. T1547.001 = Run keys) |
+| **Telemetry** | Security data collected from systems: logs, process, network and endpoint events |
+| **Static / dynamic testing** | Examine code or files without running them / test the running system (curl, ZAP, sandbox) |
+| **Packing** | Compressing or encrypting code so its contents are hidden from simple inspection |
+| **False positive / false negative** | An alert on harmless activity / a missed real attack |
 
 ---
 
@@ -270,9 +320,12 @@ An ADS is **not suspicious in itself** and does not run on its own. Steganograph
 |---|---|
 | **4624 / 4625** | Logon succeeded / failed |
 | **Logon type 2 / 3 / 10** | Local (keyboard) / network / remote desktop |
+| **4625 sub status** | `0xC000006A` wrong password · `0xC0000064` name does not exist · `0xC0000234` locked out · `0xC0000072` disabled |
 | **4688** | Process creation (only if auditing is on; command line is a separate setting) |
 | **Run keys** | Start programs at sign-in; persistence technique **MITRE ATT&CK T1547.001** |
 | **USBSTOR** | A USB storage device was seen, **not** that a file was copied |
+
+**No audit, no evidence:** if logon auditing is off (`auditpol`), the event is never written and no tool can find it.
 
 ### Timelines and application logs ★★
 
@@ -317,7 +370,15 @@ $STANDARD_INFORMATION holds the common timestamps (easier to change); $FILE_NAME
 | **$UsnJrnl:$J** | Which changes happened (rename = OLD_NAME + NEW_NAME, same reference) | **Not who or which process**; limited retention |
 | **$LogFile** | File-system consistency and recovery | Not a history of user actions |
 
-**Deletion** guarantees neither recovery nor erasure; cluster reuse, TRIM and encryption reduce what is left. FAT32 marks a deleted entry with **0xE5**. FAT32 and exFAT have no ACLs, ADS or journal.
+**Deletion** only flips the record's in-use flag, removes the directory entry and frees the clusters in $Bitmap; the bytes are not wiped.
+
+```text
+record + content intact ──> full recovery (name, times, content)
+record only             ──> prove it existed and was deleted; content gone
+content fragments only  ──> no name or times; recover by file carving
+```
+
+Deletion guarantees neither recovery nor erasure; cluster reuse, TRIM and encryption reduce what is left. FAT32 marks a deleted entry with **0xE5**. FAT32 and exFAT have no ACLs, ADS or journal.
 
 ---
 
@@ -334,6 +395,12 @@ JSON sent:  displayName  course │ email  studentNumber  accountStatus  recover
 Page shows: displayName  course │ (not shown, but the client still received them)
 ```
 
+```text
+DATA STORE ──> APPLICATION ──> REPRESENTATION ──> DELIVERY
+needed for     may THIS person  only intended      headers and caches
+this task?     see each value?  fields in output?  don't widen access?
+```
+
 The client receives **everything** sent. Build a **response contract (allowlist)** of fields: does the client **Need** it, which **Audience**, what **Permission**? Object level = "may you see this record?"; property level = "which fields?" (BOPLA, OWASP API3).
 
 ### Safe errors ★★
@@ -348,13 +415,27 @@ Failure ───┤           no stack trace, query, paths or versions
 
 💡 *Working out which accounts exist from how the login page responds.*
 
-Different messages leak it (CWE-204), and so can **timing**: an unknown user is rejected fast while a real one runs the slow password check. Fix: an established login flow doing comparable work, attempt limits, monitoring.
+Different messages leak it (CWE-204), and so can **timing**:
+
+```text
+unknown user ──> rejected at once ............ fast
+real user    ──> slow password check ......... slow   <- a repeatable gap reveals real accounts
+```
+
+Fix: an established login flow doing comparable work for both, attempt limits, monitoring. One slow response proves nothing; a repeatable gap does.
 
 ### Secrets and Git ★★★
 
 - Keep keys out of source; use server configuration or a secret store; **stop if a key is missing** (no fallback value).
 - **Git keeps history:** a key deleted in a later commit is still in the earlier one and **still works**. `.gitignore` only affects untracked files. An exposed `.git` folder reveals source and history.
-- **Leaked secret, in order:** **Contain → Revoke/rotate → Investigate → Clean.** 🧠 **"Can Robbers Inspect Code?"**
+- **Leaked secret, in order.** 🧠 **"Can Robbers Inspect Code?"**
+
+```text
+CONTAIN ──────────> REVOKE / ROTATE ──────> INVESTIGATE ─────────> CLEAN
+block access to     kill the old value;     check logs for use;    remove from history
+the exposed files   issue a new one         preserve evidence      and other copies
+          (revoke before cleaning: copies already taken still work until the key is killed)
+```
 
 ### Logging and failing closed ★★
 
@@ -375,7 +456,7 @@ What it DOES       backdoor (gives access)  ·  rootkit (hides activity)
 What it's FOR      ransomware (blocks access, demands payment)
 ```
 
-Labels overlap (a Trojan can deliver ransomware). **Polymorphic** changes its wrapper; **metamorphic** rewrites its code. One exact hash catches only one version.
+**Ransomware-as-a-Service (RaaS):** developers rent the malware to affiliates, who buy footholds from **initial access brokers**, then steal data, disable backups and encrypt. Labels overlap (a Trojan can deliver ransomware). **Polymorphic** changes its wrapper; **metamorphic** rewrites its code. One exact hash catches only one version.
 
 ### Delivery and social engineering ★★
 
@@ -397,10 +478,11 @@ A **digital signature** shows who signed it and that it is unchanged, **not** th
 
 ```text
 encrypt live data ──> AVAILABILITY      (a backup restores this)
-copy / steal data ──> CONFIDENTIALITY   (a backup does NOT undo this: double extortion)
+copy / steal data ──> CONFIDENTIALITY   (a backup does NOT undo this)
 alter records     ──> INTEGRITY
 ```
 
+- **Double extortion:** encrypt the data *and* threaten to publish a stolen copy.
 - Only a **restore test** proves a backup works; a sync copy can copy the damage, so keep versions.
 - Paying, deleting the malicious file or renaming extensions back does **not** remove the attacker or decrypt data.
 - **Forensics:** link the file to processes, accounts, network destinations and persistence.
@@ -472,26 +554,44 @@ The session ID is a **credential**: keep it out of URLs and logs, issue a new on
 |---|---|
 | **Secure** | Sent only over HTTPS |
 | **HttpOnly** | JavaScript can't read it; **does not stop XSS** |
-| **SameSite=Strict / Lax / None** | Never cross-site / only top-level link clicks / always (needs Secure) |
+| **SameSite** | Whether the cookie goes with requests from other sites (below) |
 | **`__Host-` prefix** | Requires Secure, Path=/ and no Domain |
 | **Max-Age=1800** | 30 minutes |
 
+```text
+Request arrives from...                     Strict    Lax      None; Secure
+your own site                               sent      sent     sent
+another site: user clicks a normal link     -         sent     sent
+another site: hidden form POST              -         -        sent*
+your site inside another site's iframe      -         -        sent*
+                                            * unless the browser blocks third-party cookies
+```
+
+Lax suits a normal shop: users arriving from links stay signed in, while cross-site form posts lose the cookie.
+
 **Site vs origin:** origin = scheme + host + port; site = scheme + registrable domain. `shop.cedar.example` and `help.cedar.example` are same-site, different origins.
 
-**CSRF:** another page makes the victim's browser send an authenticated request. Defences: CSRF tokens, origin checks, no state change on GET; SameSite only as an extra layer.
+**CSRF:**
+
+```text
+evil page (hidden form) ──> victim's browser ──POST /refund + session cookie──> shop server
+                                                 (real agent's browser, so the role check passes)
+```
+
+Defences: validated CSRF tokens, origin checks, no state change on GET; SameSite only as an extra layer.
 
 ### Access control ★★★
 
 💡 *The server's decision about who may do what to which resource, checked on every request.*
 
 ```text
-               ^  VERTICAL (API5): a customer performs a support-only refund
+               ^  VERTICAL (API5, BFLA): a customer performs a support-only refund
 Lina (7201) ───┼──────> HORIZONTAL (API1, IDOR/BOLA): reads Omar's order 7202
                ·  PROPERTY (API3, BOPLA): the right record, a forbidden field
 ```
 
 - An ID says **which** object, not **who** may access it. Correct check: `account.id === order.ownerId` **OR** `role === "support"`, from trusted server-side data.
-- Hidden buttons and random IDs are **not** access control.
+- Hidden buttons and random IDs are **not** access control. Random IDs still leak through history, Referer headers, emails and logs.
 - Status codes: **401** no valid session · **403** authenticated but refused · **409** conflict (e.g. a second refund).
 - **First American, 2019:** changing a document number exposed over 800 million images.
 
@@ -594,26 +694,74 @@ unfamiliar file ──> process started from it ──> outbound connection ─�
 
 ## 15. Writing YARA rules
 
-💡 *YARA matches patterns in files or memory. A rule states which evidence to look for and how to combine it.*
+💡 *YARA matches patterns in files or memory. A rule states which evidence to look for and how to combine it. It reads bytes; it never runs the file.*
 
 ```text
-rule Family_X_Strings                         // general structure
+rule Tarn_Marker
 {
-    meta:
-        description = "Purpose: which family or trait it identifies"
-        date = "2026-12-08"                   // provenance and revision
-    strings:
-        $a = "distinctive string" ascii
-        $b = { E8 ?? ?? ?? ?? 83 C4 04 }      // byte pattern (?? = any byte)
-        $c = "second marker" wide
-    condition:
-        uint16(0) == 0x5A4D and 2 of ($a, $b, $c)
+    meta:                                  // notes for people; never affects a match
+        description = "Tarn configuration marker"
+    strings:                               // patterns to find, each named with $
+        $cfg = { DE C0 AD 0B ?? ?? 54 4E }
+    condition:                             // true or false: the file matches only when true
+        uint16(0) == 0x5A4D and filesize < 200KB and $cfg
 }
 ```
 
-- **Build:** a clear purpose; **several meaningful features** (distinctive strings, byte patterns, file structure). Generic headers and common library text are weak evidence alone. Make the **condition** express the reasoning.
-- **Test:** against **known positives** and **clean, similar files**. Track **false positives** and **misses** (e.g. a packed sample hides its strings).
-- **Use:** a match is **evidence for investigation**, not a verdict. Check origin, signer and host activity. Measure scan time and scope; keep a change history.
+### Three kinds of string ★★★
+
+| Kind | Example | Use |
+|---|---|---|
+| **Text** | `"TARN" nocase` · `"Global" wide` | Modifiers: `nocase`, `wide`, `fullword`, `xor` |
+| **Hex** | `{ DE ?? ?? 54 }` · `{ DE [2] 54 }` · `{ DE ( 01 \| 02 ) }` | Wildcard `??`, jump `[2]`, choice `( \| )` |
+| **Regex** | `/TARN-[0-9A-F]+/` | A value with a known shape, e.g. a mutex name |
+
+Use the **strictest kind that still covers the family**: every wildcard lets more harmless files match.
+
+### Conditions ★★★
+
+| Condition | Means |
+|---|---|
+| `uint16(0) == 0x5A4D` | File starts with **MZ**: a Windows program |
+| `filesize < 200KB` | Small files only |
+| `$a at 0` · `$a in (0..1024)` | At an exact place, or inside a range |
+| `#a >= 3` | The string appears 3 or more times |
+| `2 of ($a, $b, $c)` · `any of them` | Counts and sets |
+| `$a and not $b` | Combine with and, or, not |
+
+"TARN" anywhere is a **weak** claim; "TARN" inside a small Windows program is a **strong** one. A lazy condition (`any of them`) is how a rule ends up matching a text report.
+
+### Modules: describe structure and behaviour ★★
+
+```text
+import "pe"                                   import "math"
+pe.imports("kernel32.dll","WriteProcessMemory")    pe.number_of_imports < 3
+pe.imports("kernel32.dll","CreateRemoteThread")    section entropy > 7.5   (near 8 = packed)
+pe.imports("wininet.dll","InternetOpenA")
+```
+
+- **Imports last longer** than strings: renaming a mutex is one line of code; dropping the ability to write into another process means rewriting the program. Require **all three**: a debugger legitimately uses the first two.
+- **Packed samples** hide their strings, so describe the shape instead: few imports and a high-entropy section. A harmless compressed program looks similar, so add a distinguishing trait.
+
+### Tuning, speed and lifespan ★★★
+
+```text
+WRITE from samples ──> RUN ON BAD (find misses) ──> RUN ON GOOD (find false alarms) ──> ADJUST one thing, re-run all
+```
+
+- **False positive** = a harmless file matched. **False negative** = a harmful file missed. Tuning decides which mistake costs more where the rule runs.
+- Keep a **goodware set** (normal programs, installers, documents from where the rule will run).
+- **Speed:** cheap checks first (size, first two bytes); avoid very short strings; regex last and anchored; test on a large folder.
+- **Lifespan:** shared family traits, not one sample's quirks; family, date and reference in `meta`; small named rules combined (`rule Family { condition: Marker or Imports or Packed }`).
+- *A rule that fits one sample exactly is a slow way of writing its hash.*
+
+### What a match means ★★★
+
+| A match means | A match does NOT mean |
+|---|---|
+| The file has the traits described; worth a closer look; may belong to a known family | The file is malicious; the file has run |
+
+**A miss does not mean the file is safe.** Check origin, signer and host activity before deciding.
 
 ---
 
@@ -653,11 +801,40 @@ parse each line into fields ──> count lines that fail to parse ──> group
   ──> propose a rule ──> test on ordinary AND suspicious data ──> state its errors and blind spots
 ```
 
-- **Every rule has two errors:** false positives (alerts on normal activity) and false negatives (misses). Measure both.
+- **Every rule has two errors.** Measure both:
+
+```text
+                      rule ALERTS              rule stays QUIET
+real attack           true positive            FALSE NEGATIVE (missed attack)
+normal activity       FALSE POSITIVE (noise)   true negative
+```
+
 - **Regex example:** encoded PowerShell (`-e`, `-enc`, `-encodedcommand` + Base64 text) finds a *feature*, not malice. Context adds evidence (PowerShell started by Word or Excel).
 - **4688 command lines** are empty unless auditing and the command-line policy are both on; they may contain passwords, so protect the log. Missing data = a collection gap.
 - **A detection rule is code:** Cloudflare (2 July 2019) — one badly written regex exhausted CPU and caused a 27-minute outage. Test, limit and roll out in stages.
 - **Sigma** is a shared format for log detection rules (log source, detection, condition, false positives, level).
+
+### Logging and detection (Week 11 lab) ★★★
+
+**Log the events an investigator needs:** failed **and successful** logins, access denied (with the reason: not signed in, not staff), admin actions (price changes), password-reset requests. Each line answers **who, what, when, from where**; never a password or reset code.
+
+```text
+visitor ──> PROXY (10.77.0.2) ──> APP     without a fix: every log line shows the proxy's address
+proxy adds   X-Forwarded-For: <visitor>   app trusts exactly ONE proxy (trustProxy: 1)  -> real address
+trustProxy: true  -> the app believes the whole header, which the visitor can write
+                  -> the attacker hides behind made-up addresses and an innocent source is blamed
+```
+
+**Improving a detector** (each step measured on known answers):
+
+| Rule | Result |
+|---|---|
+| ≥ 10 failures per source | Catches attackers, but flags the office and the stale-password job |
+| + **time window** (rate, not total) | Fewer false alarms; the office and job still flagged |
+| + **distinct accounts** (≥ 3 accounts = sprayer, or 2× threshold = guesser) | Every attacker caught, 0 false alarms |
+| + **failures then a success** | Shows **who got in**: the alert that matters most |
+
+A detector is a **measurable rule**: count its misses and false alarms. A wrongly trusted input can aim your response at an innocent source.
 
 ### Static analysis tools (Week 10 lab) ★★
 

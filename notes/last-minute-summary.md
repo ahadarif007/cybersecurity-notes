@@ -120,9 +120,12 @@ A07 = who are you? A01 = what may you access? · A03 = the whole supply chain, A
 ## 14. [YARA rules](../README.md#15-writing-yara-rules)
 
 - **What:** pattern matching in files or memory. Parts: **meta** (purpose, provenance, date) · **strings** (text, byte patterns) · **condition** (how they combine).
-- **Good rule:** several **meaningful** features; generic headers and common library text are weak alone.
+- **Strings:** text (`nocase`, `wide`, `fullword`, `xor`) · hex (`??` wildcard, `[2]` jump, `( | )` choice) · regex (known shape). Use the strictest kind that still covers the family.
+- **Conditions:** `uint16(0) == 0x5A4D` (MZ, Windows program) · `filesize <` · `2 of (...)` · `#a >= 3`. **pe** module: imports (behaviour lasts longer than strings) · **math** module: entropy > 7.5 = packed.
+- **Good rule:** several **meaningful** features; generic headers and common library text are weak alone. A rule that fits one sample exactly is just a slow hash.
 - **Test:** known positives **and** clean, similar files; track **false positives** and **misses** (packed samples).
-- **A match = evidence for investigation**, not a verdict.
+- **Tuning loop:** write → run on bad (misses) → run on good (false alarms) → change one thing, re-run all.
+- **A match = evidence for investigation**, not a verdict: not malicious, not "it ran". A miss is not "safe".
 
 ## 15. [Automating security tasks](../README.md#16-automating-security-tasks)
 
@@ -130,6 +133,7 @@ A07 = who are you? A01 = what may you access? · A03 = the whole supply chain, A
 - **Logon failures (4625):** one account, many failures = guessing · many accounts, few failures, one source = **password spraying** · then a success = maybe a forgotten password · one failure every 30 min = stale password in a job. Sub status `0xC000006A` bad password, `0xC0000064` unknown account; logon type **10** = remote desktop.
 - **Where you count decides what you see** (per account, per source, over time). Patterns are consistent with a cause, not proof.
 - **Detection rules:** parse → count unparsed lines → group → test on normal **and** suspicious data. Two errors: **false positives** and **false negatives**. A rule is code (Cloudflare 2019: one regex, 27-min outage).
+- **Log the right events (Week 11):** login success *and* failure, access denied with reason, admin actions, reset requests; who, what, when, from where; never passwords. Behind a proxy, trust **exactly one** proxy's `X-Forwarded-For` (`trustProxy: 1`); trusting all lets attackers forge their address. Detector: time window (rate) + distinct accounts + failures-then-success.
 - **Static tools (Week 10):** ESLint (risky calls) · Semgrep (custom rules) · Gitleaks (secrets incl. Git history) · npm audit (vulnerable libraries). None finds missing checks or ownership; that needs dynamic testing or a reviewer.
 
 ## If stuck on an answer

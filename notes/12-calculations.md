@@ -65,7 +65,9 @@ This is working memory used during the check, not the size of the stored record.
 
 - **Cookie lifetime:** Max-Age=1800 → 1,800 ÷ 60 = **30 minutes**
 - **Argon2 version:** `v=19` → decimal 19 = hex **0x13** (not a year)
-- **Entropy:** 256 equally likely byte values → log₂ 256 = **8 bits**
+- **Entropy:** 256 equally likely byte values → log₂ 256 = **8 bits**. Above about **7.5** suggests compressed or encrypted (packed) data.
+- **YARA `uint16(0) == 0x5A4D`:** reads 2 bytes little-endian. File bytes `4D 5A` = "M" "Z", read back as 0x5A4D → a Windows program.
+- **Detector window (Week 11):** threshold 5, window 30 s. Failures at 0, 4, 9, 15, 22 s → 5 inside 22 s → **flag**. Failures at 0, 40, 80, 120, 160 s → never more than 1 inside 30 s → **no flag**, even though the total is the same.
 
 ---
 

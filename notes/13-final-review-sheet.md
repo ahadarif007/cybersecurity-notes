@@ -20,6 +20,9 @@ Read this on the morning of the exam.
 | **"Inspect, Compare, Explain"** | NTFS analysis workflow |
 | **"Prevent, Detect and respond, Recover"** | Defence in depth |
 | **"API1 record, API3 field, API5 action"** | BOLA, BOPLA, function-level authorisation |
+| **"Meta, Strings, Condition"** | The three parts of a YARA rule (only the condition decides) |
+| **"Write, Bad, Good, Adjust"** | YARA tuning loop |
+| **"Who, What, When, Where"** | What every security log line must answer |
 | **"Quote, OR, Comment"** | How `' OR 1=1 --` works ([appendix A](appendix-a-sql-injection.md)) |
 
 ## Key numbers
@@ -27,7 +30,12 @@ Read this on the morning of the exam.
 | Topic | Number | Meaning |
 |---|---|---|
 | Windows | **4624 / 4625** | Successful / failed logon |
-| Windows | **Type 2 / Type 3** | Interactive / network logon |
+| Windows | **Type 2 / 3 / 10** | Interactive / network / Remote Desktop logon |
+| Windows | **0xC000006A / 0xC0000064** | 4625 sub status: wrong password / unknown name |
+| Windows | **0xC0000234 / 0xC0000072** | 4625 sub status: locked out / disabled |
+| YARA | **0x5A4D** | "MZ": a Windows program |
+| YARA / entropy | **> 7.5 of 8** | Packed or encrypted section |
+| Cloudflare | **2 July 2019, 27 min** | Outage from one bad regex in a detection rule |
 | Windows | **4688** | Process creation (needs audit policy) |
 | Windows | **T1547.001** | MITRE ATT&CK: Registry Run keys |
 | NTFS | **1,024 bytes** | Typical MFT record size |
@@ -88,6 +96,12 @@ Read this on the morning of the exam.
 | **Site vs origin** | Scheme + registrable domain vs scheme + host + port |
 | **SameSite Strict vs Lax vs None** | Never cross-site vs top-level links only vs always (needs Secure) |
 | **Browser logout vs server-side revocation** | Clears your cookie vs makes the session ID stop working |
+| **False positive vs false negative** | Harmless thing flagged vs harmful thing missed |
+| **Password guessing vs spraying** | Many passwords, one account vs one password, many accounts |
+| **`trustProxy: 1` vs `true`** | Trust the address your proxy added vs trust a header the visitor can write |
+| **YARA match vs verdict** | Traits are present vs the file is malicious (a miss is not "safe" either) |
+| **Text vs hex vs regex string** | Readable words vs bytes with wildcards vs a value with a known shape |
+| **BOLA vs BFLA** | Another user's record (horizontal) vs a higher role's function (vertical) |
 | **401 vs 403 vs 409** | Not authenticated vs permission refused vs state conflict |
 
 ## The universal answer pattern
