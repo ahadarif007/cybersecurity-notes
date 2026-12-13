@@ -70,6 +70,10 @@ Four tools run over the same code, each seeing a different slice: **ESLint** (ri
 | **B. Forging the header** | With `trustProxy: true`, a forger appeared as 15 made-up addresses and the office's count doubled | Trusting the whole header lets the visitor choose which address the log blames |
 | **C. Detector** | Started at "10+ failures per source"; added a time window, then a distinct-account count, then "failures followed by a success" | Rate beats total; two weak signals together beat one; success after failures shows who got in |
 
+![Proxy trust: one proxy versus the whole header](../diagrams/proxy-trust.svg)
+
+![Detector steps: count, time window, distinct accounts, then a success](../diagrams/detector-evolution.svg)
+
 **Guessing vs spraying:** a guesser tries many passwords on **one** account; a sprayer tries one password on **many** accounts and stays under each account's limit, so count distinct accounts per source.
 
 ## Week 12: YARA, the Tarn family ★★★
@@ -81,6 +85,8 @@ Four tools run over the same code, each seeing a different slice: **ESLint** (ri
 | **3. Imports** | `pe.imports` of `WriteProcessMemory`, `CreateRemoteThread`, `InternetOpenA` | Behaviour-based: 3 samples |
 | **4. Packed** | `pe.number_of_imports < 3` and a `.pack0` section with entropy > 7.5 | Caught the packed sample whose strings were hidden |
 | **5. Family** | `Ex2_Marker or Ex3_Imports or Ex4_Packed` | All 4 family members, no goodware |
+
+![Three focused rules combined into the Ex5_Family rule](../diagrams/yara-family.svg)
 
 `check.py` compares each rule with the expected files; `yara -s` shows which strings matched and why.
 

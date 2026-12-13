@@ -18,9 +18,7 @@ WHERE department_id = 10
 AND surname LIKE '%' OR 1=1 -- %'
 ```
 
-1. `'` **ends the string.**
-2. `OR 1=1` **adds a condition that's always true.**
-3. `--` **comments out the rest** (the leftover `%'`).
+![The query split into the developer's SQL, then the quote, OR 1=1 and comment that the attacker typed](../diagrams/sqli-anatomy.svg)
 
 **AND is evaluated before OR,** so the WHERE clause becomes (department matches AND name matches) OR TRUE. All 5 staff rows come back, including 2 from another department. The department filter is bypassed without being deleted, and adding parentheses alone doesn't fix it.
 

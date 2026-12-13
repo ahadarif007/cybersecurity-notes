@@ -10,6 +10,8 @@
 
 The order form had **two separate browser checks**: the HTML `max="2"` attribute and a JavaScript check. Removing one doesn't remove the other.
 
+![Four routes reach the server without the browser's checks, so only the server decides](../diagrams/client-bypass.svg)
+
 **Ways around the browser:**
 
 | Method | What it does |

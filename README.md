@@ -72,13 +72,11 @@ Eight ideas sit behind most of the module. If an answer uses the right one, it i
 
 ### Idea 4 in practice: keep data apart from instructions
 
-```text
-Interpreter   UNSAFE: data joined into code          SAFE: data passed separately
-───────────   ─────────────────────────────────      ─────────────────────────────────
-Database      "... LIKE '%" + term + "%'"            "... LIKE ?"  + bound value
-Shell         "ping " + host   (shell=True)          ["ping", "--", host]  (no shell)
-Browser       page HTML += comment                   output encoding for the context
-```
+| Interpreter | Unsafe: data joined into code | Safe: data passed separately |
+|---|---|---|
+| Database | `"... LIKE '%" + term + "%'"` | `"... LIKE ?"` + bound value |
+| Shell | `"ping " + host` (`shell=True`) | `["ping", "--", host]` (no shell) |
+| Browser | page HTML += comment | output encoding for the context |
 
 ---
 
@@ -141,12 +139,7 @@ The goals can conflict (emergency records must be fast to reach; therapy notes n
 
 ### Threat, vulnerability, impact, risk ★★★
 
-```text
-Threat ──exploits──> Vulnerability ──leads to──> Impact
-(internet scanning)  (admin API with no login)   (records read or changed)
-
-Risk ≈ likelihood × impact      (for comparing and prioritising, not an exact number)
-```
+![Threat exploits a vulnerability, which leads to an impact](diagrams/risk-chain.svg)
 
 - **Attack surface** = *where* contact is possible (interfaces, inputs, identities, dependencies). **Attack vector** = *how* it is used. The login form is surface; credential stuffing (reusing leaked username/password pairs) is the vector.
 
@@ -163,11 +156,7 @@ Motive is a **hypothesis**, not attribution. It predicts the target, the tempo a
 
 ### Layered defence and zero trust ★★
 
-```text
-attack ──> [ Prevent ] ──if it fails──> [ Detect & respond ] ──if it fails──> [ Recover ]
-           patching, MFA,                 monitoring, alert                     tested backups,
-           least privilege                review, response                      recovery plans
-```
+![Layered defence: prevent, then detect and respond, then recover](diagrams/defence-in-depth.svg)
 
 **Zero trust** is a set of principles, **not a product**: network location earns no trust; authorise each access explicitly using identity, device and context; grant least privilege; keep re-checking.
 
@@ -175,12 +164,7 @@ attack ──> [ Prevent ] ──if it fails──> [ Detect & respond ] ──i
 
 💡 *Ireland's public health service; the attack forced it to shut down its IT systems.*
 
-```text
-18 Mar 2021            31 Mar                              14 May
-──────●───────────────────●───────────────────────────────────●──────>
-  Phishing email       Antivirus DETECTS activity but is   Ransomware:
-  → foothold           in MONITORING MODE: blocks nothing  services down
-```
+![HSE 2021 timeline: phishing, detection in monitoring mode, ransomware](diagrams/hse-timeline.svg)
 
 All three CIA goals were hit. **Lesson:** detection without response does not stop an attack, and an incident is a sequence of stages.
 
@@ -192,25 +176,13 @@ All three CIA goals were hit. **Lesson:** detection without response does not st
 
 ### Shostack's Four Questions ★★★
 
-```text
-1. What are we working on?    ──> scope, users, data, boundaries
-2. What can go wrong?         ──> data flows, trust boundaries, STRIDE
-3. What are we going to do?   ──> choose and justify a response
-4. Did we do a good job?      ──> review coverage and assumptions
-   └──── repeat when the system or design changes ────┘
-```
+![Shostack's Four Questions as a loop](diagrams/shostack-loop.svg)
 
 🧠 **"Work, Wrong, Do, Done."**
 
 ### A simple system model ★★
 
-```text
-   untrusted     ┊        server side (trusted)
-[Browser] ──note─┊──> (Web app) ──> [Database]
-  actor          ┊     process       data store
-                 ┊        └──> {Payment API}  external system
-          trust boundary = where data crosses into a different level of trust
-```
+![System model with a trust boundary between browser and server](diagrams/system-model.svg)
 
 List the parts, describe each data flow (source, destination, data, identity, privilege change), mark trust boundaries, and record assumptions. Every finding ends in a **documented decision**.
 
@@ -256,12 +228,7 @@ High entropy suggests compressed, encrypted, packed or random data. It is a **cl
 
 💡 *A hidden extra data "compartment" attached to a file on NTFS.*
 
-```text
-report.csv                  <- what a basic listing shows
- ├── (default stream)       <- the only stream a normal hash covers
- ├── :review                <- named stream (dir /r, Get-Item -Stream *)
- └── :Zone.Identifier       <- legitimate: where a download came from
-```
+![An NTFS file with default and named streams](diagrams/ads-streams.svg)
 
 An ADS is **not suspicious in itself** and does not run on its own. Steganography hides data *inside* the content; an ADS is a *separate* stream.
 
@@ -302,13 +269,7 @@ An ADS is **not suspicious in itself** and does not run on its own. Steganograph
 | **Interpret** | State a hypothesis and why the combination is unusual |
 | **Test** | Check an **independent** source (process, network, endpoint) |
 
-```text
-10:14–10:16  3 failed network logons        (4625, type 3)
-10:18        success, same account+source  (4624)
-10:21        new startup entry             (Run key)
-10:24        new USB storage device        (USBSTOR)
-             => warrants investigation; does NOT prove malware or theft
-```
+![Windows evidence on one timeline](diagrams/evidence-timeline.svg)
 
 ### File type checks ★★
 
@@ -341,14 +302,7 @@ An ADS is **not suspicious in itself** and does not run on its own. Steganograph
 
 ### Structures ★★
 
-```text
-disk image → partition → volume → MFT record → attributes ($SI 0x10, $FN 0x30, $DATA 0x80)
-
-File position (VCN):     0       1       2
-                         │       │       └─────────────┐
-Volume position (LCN): [120]   [121]   ...           [900]
-Last cluster:  |#########.........|   # data   . slack (allocated, not content)
-```
+![NTFS layers, VCN-to-LCN mapping and file slack](diagrams/ntfs-layout.svg)
 
 | Term | Meaning |
 |---|---|
@@ -372,11 +326,7 @@ $STANDARD_INFORMATION holds the common timestamps (easier to change); $FILE_NAME
 
 **Deletion** only flips the record's in-use flag, removes the directory entry and frees the clusters in $Bitmap; the bytes are not wiped.
 
-```text
-record + content intact ──> full recovery (name, times, content)
-record only             ──> prove it existed and was deleted; content gone
-content fragments only  ──> no name or times; recover by file carving
-```
+![What survives an NTFS deletion](diagrams/deletion-recovery.svg)
 
 Deletion guarantees neither recovery nor erasure; cluster reuse, TRIM and encryption reduce what is left. FAT32 marks a deleted entry with **0xE5**. FAT32 and exFAT have no ACLs, ADS or journal.
 
@@ -395,21 +345,13 @@ JSON sent:  displayName  course │ email  studentNumber  accountStatus  recover
 Page shows: displayName  course │ (not shown, but the client still received them)
 ```
 
-```text
-DATA STORE ──> APPLICATION ──> REPRESENTATION ──> DELIVERY
-needed for     may THIS person  only intended      headers and caches
-this task?     see each value?  fields in output?  don't widen access?
-```
+![The four stages of the outgoing response path](diagrams/response-path.svg)
 
 The client receives **everything** sent. Build a **response contract (allowlist)** of fields: does the client **Need** it, which **Audience**, what **Permission**? Object level = "may you see this record?"; property level = "which fields?" (BOPLA, OWASP API3).
 
 ### Safe errors ★★
 
-```text
-           ┌──> USER:  "We could not complete that request. Reference: R7Q2."
-Failure ───┤           no stack trace, query, paths or versions
-           └──> TEAM LOG:  R7Q2 + event, time, technical context (no secrets)
-```
+![A failure gives the user a reference and the team the detail](diagrams/safe-errors.svg)
 
 ### Username enumeration ★★★
 
@@ -417,10 +359,7 @@ Failure ───┤           no stack trace, query, paths or versions
 
 Different messages leak it (CWE-204), and so can **timing**:
 
-```text
-unknown user ──> rejected at once ............ fast
-real user    ──> slow password check ......... slow   <- a repeatable gap reveals real accounts
-```
+![Response time reveals real usernames](diagrams/timing-enumeration.svg)
 
 Fix: an established login flow doing comparable work for both, attempt limits, monitoring. One slow response proves nothing; a repeatable gap does.
 
@@ -430,12 +369,7 @@ Fix: an established login flow doing comparable work for both, attempt limits, m
 - **Git keeps history:** a key deleted in a later commit is still in the earlier one and **still works**. `.gitignore` only affects untracked files. An exposed `.git` folder reveals source and history.
 - **Leaked secret, in order.** 🧠 **"Can Robbers Inspect Code?"**
 
-```text
-CONTAIN ──────────> REVOKE / ROTATE ──────> INVESTIGATE ─────────> CLEAN
-block access to     kill the old value;     check logs for use;    remove from history
-the exposed files   issue a new one         preserve evidence      and other copies
-          (revoke before cleaning: copies already taken still work until the key is killed)
-```
+![Contain, revoke or rotate, investigate, clean](diagrams/leaked-secret.svg)
 
 ### Logging and failing closed ★★
 
@@ -449,12 +383,12 @@ Log selected fields (event, user, result, time), never passwords, tokens or whol
 
 ### Categories ★★★
 
-```text
-How it SPREADS     virus (needs a host)  ·  worm (spreads alone)
-How it PRESENTS    Trojan (looks legitimate)
-What it DOES       backdoor (gives access)  ·  rootkit (hides activity)
-What it's FOR      ransomware (blocks access, demands payment)
-```
+| Question | Type |
+|---|---|
+| How it **spreads** | **virus** (needs a host) · **worm** (spreads alone) |
+| How it **presents** | **Trojan** (looks legitimate) |
+| What it **does** | **backdoor** (gives access) · **rootkit** (hides activity) |
+| What it's **for** | **ransomware** (blocks access, demands payment) |
 
 **Ransomware-as-a-Service (RaaS):** developers rent the malware to affiliates, who buy footholds from **initial access brokers**, then steal data, disable backups and encrypt. Labels overlap (a Trojan can deliver ransomware). **Polymorphic** changes its wrapper; **metamorphic** rewrites its code. One exact hash catches only one version.
 
@@ -476,11 +410,11 @@ A **digital signature** shows who signed it and that it is unchanged, **not** th
 
 ### Ransomware, backups and recovery ★★★
 
-```text
-encrypt live data ──> AVAILABILITY      (a backup restores this)
-copy / steal data ──> CONFIDENTIALITY   (a backup does NOT undo this)
-alter records     ──> INTEGRITY
-```
+| Attack action | Property harmed | Does a backup help? |
+|---|---|---|
+| Encrypt live data | **Availability** | Yes: restore it |
+| Copy or steal data | **Confidentiality** | **No**: a backup does not undo theft |
+| Alter records | **Integrity** | Only if you can tell which version is correct |
 
 - **Double extortion:** encrypt the data *and* threaten to publish a stolen copy.
 - Only a **restore test** proves a backup works; a sync copy can copy the damage, so keep versions.
@@ -509,11 +443,7 @@ Login → **authentication** · next request → **session validation** · resul
 - **HTTPS** protects the password in transit; **password hashing** protects the stored copy.
 - **Adobe 2013:** passwords encrypted without salt plus plain hints; 3,011 accounts shared one value. Lesson: salted, costly hashing and a reset flow instead of hints.
 
-```text
-SAVE    password ──> new random salt ──> Argon2id(password, salt, costs) ──> store hash + salt + settings
-VERIFY  attempt  ──> load record ──> Argon2id(attempt, STORED salt, STORED costs) ──> equal?
-        (nothing is ever decrypted)
-```
+![Saving and verifying a password with Argon2id](diagrams/password-storage.svg)
 
 ### Argon2id ★★★
 
@@ -537,14 +467,7 @@ Lecture example = RFC 9106 low-memory profile. Lab = OWASP minimum (19 MiB, t=2,
 
 ### From password to session ★★★
 
-```text
-Browser                                          Server
-   │── sign in (password, HTTPS) ───────────────────>│ verify, create session
-   │<── Set-Cookie: opaque random session ID ────────│
-   │── later request, Cookie: ID (never password) ──>│ 1. session valid?            no -> 401
-   │                                                 │ 2. allowed for this record?  no -> 403
-   │<── 200 + only the permitted fields ─────────────│
-```
+![Sequence from password to session cookie](diagrams/session-sequence.svg)
 
 The session ID is a **credential**: keep it out of URLs and logs, issue a new one at login, and **revoke it on the server** at logout.
 
@@ -558,14 +481,14 @@ The session ID is a **credential**: keep it out of URLs and logs, issue a new on
 | **`__Host-` prefix** | Requires Secure, Path=/ and no Domain |
 | **Max-Age=1800** | 30 minutes |
 
-```text
-Request arrives from...                     Strict    Lax      None; Secure
-your own site                               sent      sent     sent
-another site: user clicks a normal link     -         sent     sent
-another site: hidden form POST              -         -        sent*
-your site inside another site's iframe      -         -        sent*
-                                            * unless the browser blocks third-party cookies
-```
+| Request arrives from… | Strict | Lax | None; Secure |
+|---|---|---|---|
+| Your own site | sent | sent | sent |
+| Another site: user clicks a normal link | – | sent | sent |
+| Another site: hidden form POST | – | – | sent* |
+| Your site inside another site's iframe | – | – | sent* |
+
+\* unless the browser blocks third-party cookies
 
 Lax suits a normal shop: users arriving from links stay signed in, while cross-site form posts lose the cookie.
 
@@ -573,10 +496,7 @@ Lax suits a normal shop: users arriving from links stay signed in, while cross-s
 
 **CSRF:**
 
-```text
-evil page (hidden form) ──> victim's browser ──POST /refund + session cookie──> shop server
-                                                 (real agent's browser, so the role check passes)
-```
+![Cross-site request forgery flow](diagrams/csrf-flow.svg)
 
 Defences: validated CSRF tokens, origin checks, no state change on GET; SameSite only as an extra layer.
 
@@ -584,11 +504,7 @@ Defences: validated CSRF tokens, origin checks, no state change on GET; SameSite
 
 💡 *The server's decision about who may do what to which resource, checked on every request.*
 
-```text
-               ^  VERTICAL (API5, BFLA): a customer performs a support-only refund
-Lina (7201) ───┼──────> HORIZONTAL (API1, IDOR/BOLA): reads Omar's order 7202
-               ·  PROPERTY (API3, BOPLA): the right record, a forbidden field
-```
+![Vertical, horizontal and property access-control failures](diagrams/access-control.svg)
 
 - An ID says **which** object, not **who** may access it. Correct check: `account.id === order.ownerId` **OR** `role === "support"`, from trusted server-side data.
 - Hidden buttons and random IDs are **not** access control. Random IDs still leak through history, Referer headers, emails and logs.
@@ -634,10 +550,7 @@ const rows = stmt.all(userDepartment, "%" + term + "%");   // values bound separ
 
 💡 *Untrusted input reaches a command interpreter (shell), so extra operating-system commands run with the server's privileges (CWE-78).*
 
-```text
-Input "8.8.8.8; id"  ──>  "ping -c 2 8.8.8.8; id"  ──shell parses──>  ping, then id   (injected)
-Input "8.8.8.8; id"  ──>  ["ping","-c","2","--","8.8.8.8; id"]  ──no shell──>  one argument (safe)
-```
+![Shell string versus argument list](diagrams/command-injection.svg)
 
 Shell operators: `;` (run next anyway) · `&&` (run next if first succeeds) · `&` (background).
 
@@ -656,12 +569,7 @@ Same principle as SQL injection: **keep data apart from instructions.**
 
 💡 *A penetration test is a commissioned, authorised assessment that tries to find and prove weaknesses so they can be fixed.*
 
-```text
-AGREE ──────────────────> TEST ─────────────────────> REPORT ───────────> RETEST
-written authorisation     work to objectives          asset, condition,   agree owners/dates,
-scope + stop conditions   observation ≠ conclusion    evidence, impact,   retest the fix,
-evidence-handling plan    minimise personal data      fix, priority       record open items
-```
+![Agree, test, report, retest](diagrams/pentest-lifecycle.svg)
 
 - **Authorisation:** written; names the system owner, objectives and the people allowed to test. Testing without permission is an offence (Ireland: Criminal Justice (Offences Relating to Information Systems) Act 2017).
 - **Scope:** assets, time window, permitted methods, exclusions, contacts, who can pause the test.
@@ -680,10 +588,7 @@ evidence-handling plan    minimise personal data      fix, priority       record
 | **Host** | Process creation, services, scheduled tasks (execution, persistence) | Record host, user and time |
 | **Network** | DNS lookups, connections | Shared infrastructure and normal services look similar |
 
-```text
-unfamiliar file ──> process started from it ──> outbound connection ──> new scheduled task
-     (weak alone)                      (stronger together, on one timeline)
-```
+![Indicators are stronger together on one timeline](diagrams/ioc-chain.svg)
 
 - **Correlate on a timeline** before deciding; one filename alone means little.
 - Record **provenance and confidence** (source, collection time, reasons).
@@ -745,9 +650,7 @@ pe.imports("wininet.dll","InternetOpenA")
 
 ### Tuning, speed and lifespan ★★★
 
-```text
-WRITE from samples ──> RUN ON BAD (find misses) ──> RUN ON GOOD (find false alarms) ──> ADJUST one thing, re-run all
-```
+![The YARA tuning loop](diagrams/yara-tuning.svg)
 
 - **False positive** = a harmless file matched. **False negative** = a harmful file missed. Tuning decides which mistake costs more where the rule runs.
 - Keep a **goodware set** (normal programs, installers, documents from where the rule will run).
@@ -796,18 +699,11 @@ WRITE from samples ──> RUN ON BAD (find misses) ──> RUN ON GOOD (find fa
 
 ### Building a detection ★★
 
-```text
-parse each line into fields ──> count lines that fail to parse ──> group (e.g. per source IP)
-  ──> propose a rule ──> test on ordinary AND suspicious data ──> state its errors and blind spots
-```
+![Building a detection in six steps](diagrams/detection-build.svg)
 
 - **Every rule has two errors.** Measure both:
 
-```text
-                      rule ALERTS              rule stays QUIET
-real attack           true positive            FALSE NEGATIVE (missed attack)
-normal activity       FALSE POSITIVE (noise)   true negative
-```
+![True and false positives and negatives](diagrams/confusion-matrix.svg)
 
 - **Regex example:** encoded PowerShell (`-e`, `-enc`, `-encodedcommand` + Base64 text) finds a *feature*, not malice. Context adds evidence (PowerShell started by Word or Excel).
 - **4688 command lines** are empty unless auditing and the command-line policy are both on; they may contain passwords, so protect the log. Missing data = a collection gap.
@@ -818,12 +714,7 @@ normal activity       FALSE POSITIVE (noise)   true negative
 
 **Log the events an investigator needs:** failed **and successful** logins, access denied (with the reason: not signed in, not staff), admin actions (price changes), password-reset requests. Each line answers **who, what, when, from where**; never a password or reset code.
 
-```text
-visitor ──> PROXY (10.77.0.2) ──> APP     without a fix: every log line shows the proxy's address
-proxy adds   X-Forwarded-For: <visitor>   app trusts exactly ONE proxy (trustProxy: 1)  -> real address
-trustProxy: true  -> the app believes the whole header, which the visitor can write
-                  -> the attacker hides behind made-up addresses and an innocent source is blamed
-```
+![Trusting exactly one proxy versus trusting the whole header](diagrams/proxy-trust.svg)
 
 **Improving a detector** (each step measured on known answers):
 

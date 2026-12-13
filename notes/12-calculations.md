@@ -6,6 +6,8 @@
 
 **Given:** a 9,400-byte file, 4,096-byte clusters, and data runs (start 120, length 2) and (start 900, length 1).
 
+![NTFS layers, VCN-to-LCN mapping and the last cluster's slack](../diagrams/ntfs-layout.svg)
+
 | Question | Working | Answer |
 |---|---|---|
 | Clusters needed? | 9,400 ÷ 4,096 = 2.29 → round **up** | **3 clusters** |

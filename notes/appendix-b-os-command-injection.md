@@ -26,6 +26,8 @@ Windows uses different separators.
 
 ## The fix ★★★
 
+![Shell string versus argument list](../diagrams/command-injection.svg)
+
 - **Don't use a shell.** Pass an argument list, with a fixed program and fixed options, and the user's value as **one** argument: `["ping", "-n", "-c", "2", "-W", "1", "--", value]` with `shell=False`.
 - **Keep `--`,** so a value starting with `-` can't be read as an option. That attack is **option injection**.
 - **Validate** the value for the tool, for example as a hostname or IPv4 address. Validation helps, but avoiding the shell is the structural fix. Quoting rules are shell-specific and unnecessary once no shell is involved.
