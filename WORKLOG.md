@@ -121,3 +121,12 @@ Request: check that important items have enough detail (Argon2id in particular);
 - **Other topics expanded:** risk terms and HSE (1); Four Questions, STRIDE controls (2); entropy, ADS (3); file intake decisions (5); cluster calculations, file-system comparison, recovery (6); safe errors, enumeration, fail closed (7); recovery order, controls (8); session steps, cookies, CSRF, access-control levels (10); SQLi forms (11); safe vs unsafe command (12); example finding (13).
 - `README.pdf` is a generated copy of the README (pandoc + headless Chrome); rebuild it after README edits.
 - **Open:** InsecureUpload (Moodle, Notes section) is still unread and not in the notes. Not committed.
+
+### 2026-12-15 (later): checked against the exam email
+
+Request: compare the lecturer's exam email with the README; change only what is needed.
+
+- The email's chapter numbers match README topics 1–15. Topic 16 is not named.
+- **Added:** exam plan; prioritising, control testing and residual risk (2); USN/log correlation example (6); evidence of data theft and recovery testing (8); CSRF token steps and refund pseudocode (10); safe file handling (12); evidence storage (13).
+- The data-theft table, 1–3 risk scores, file-handling section and refund pseudocode are general practice, not taken from the slides.
+- Fixed five broken bold markers. `README.pdf` rebuilt (use `-f gfm-tex_math_dollars`, or `$UsnJrnl:$J` becomes maths). Not committed.

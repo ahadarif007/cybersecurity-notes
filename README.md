@@ -8,7 +8,8 @@ questions.*
 > Target, Cloudflare and others) are incidents discussed in lectures. Cedar Home, Riverton Live, Tallow Hill Coffee and
 > the people named in examples are fictional lab scenarios.
 
-**Final assessment:** written, 2 hours, 25% of the module.
+**Final assessment:** Tuesday 15 December 2026, 2.00–4.00 pm, Room 470. Closed book, 25% of the module.
+See the [exam plan](#exam-plan).
 
 **Priority:** ★★★ know it well enough to explain it · ★★ know the main idea · ★ background
 
@@ -16,8 +17,7 @@ questions.*
 
 ## Contents
 
-**Start here:
-** [The 80/20 core](#the-8020-core) · [How to write a strong answer](#how-to-write-a-strong-answer) · [Key terms](#key-terms-used-throughout)
+**Start here:** [Exam plan](#exam-plan) · [The 80/20 core](#the-8020-core) · [How to write a strong answer](#how-to-write-a-strong-answer) · [Key terms](#key-terms-used-throughout)
 
 **Topics**
 
@@ -41,8 +41,33 @@ questions.*
 
 **Practise:** [Scenario practice for the written exam](notes/written-practice.md)
 
-**More detail (separate pages):
-** [Last-minute summary](notes/last-minute-summary.md) · [Final review sheet](notes/13-final-review-sheet.md) · [Lab walkthroughs](notes/11-lab-walkthroughs.md) · [Calculations](notes/12-calculations.md) · [SQL injection in depth](notes/appendix-a-sql-injection.md) · [OS command injection in depth](notes/appendix-b-os-command-injection.md) · [Week 4 and Week 7 labs](notes/appendix-c-week-4-and-week-7-labs.md)
+**More detail (separate pages):** [Last-minute summary](notes/last-minute-summary.md) · [Final review sheet](notes/13-final-review-sheet.md) · [Lab walkthroughs](notes/11-lab-walkthroughs.md) · [Calculations](notes/12-calculations.md) · [SQL injection in depth](notes/appendix-a-sql-injection.md) · [OS command injection in depth](notes/appendix-b-os-command-injection.md) · [Week 4 and Week 7 labs](notes/appendix-c-week-4-and-week-7-labs.md)
+
+---
+
+## Exam plan
+
+**Six questions; answer four, two from each section.** Each is worth 25 marks and has four parts: answer all four.
+Section A is Cybersecurity (Questions 1–3); Section B is Secure Programming (Questions 4–6).
+
+| Time      | What to do                                                                            |
+|-----------|---------------------------------------------------------------------------------------|
+| 2.00–2.10 | Read all six questions; choose two from A and two from B                              |
+| 2.10–3.50 | Four answers, **25 minutes each** (about 6 minutes a part). Move on when time is up   |
+| 3.50–4.00 | Review: every part answered, units and working shown, diagrams labelled               |
+
+| Named in the exam email                                                                    | Topics here |
+|--------------------------------------------------------------------------------------------|-------------|
+| **Threat modelling and risk:** data flows, STRIDE, CIA, prioritising, residual risk        | 1, 2        |
+| **File evidence and data hiding:** UTC, logs, MFT, USN, ADS, steganography, hashes, entropy | 3, 5, 6     |
+| **Malware and ransomware:** IoCs, data theft, YARA, containment, recovery testing          | 8, 14, 15   |
+| **Authentication and sessions:** salts, Argon2id memory, cookies, CSRF                     | 9, 10       |
+| **Access control and safe failure:** OWASP, records/fields/actions, errors, logging        | 4, 7, 10    |
+| **SQL and OS command injection:** parameters, allowlists, files and processes, testing     | 11, 12      |
+| **Ethical hacking:** permission, scope, stopping, evidence, reporting, retesting           | 13          |
+
+Topic 16 is not named in the email, so revise it last. Answers should be concise, explain each decision and show
+calculations.
 
 ---
 
@@ -101,8 +126,7 @@ Use the same five steps for almost any question. 🧠 **"What, Why, Example, Lim
 | **Limit**   | What it does *not* show or prevent                                         |
 | **Fix**     | The control, placed where it is enforced (usually the server)              |
 
-**For evidence or scenario questions:** what the record **shows** → what it **can't show** → what you would **check next
-**.
+**For evidence or scenario questions:** what the record **shows** → what it **can't show** → what you would **check next**.
 
 **For "compare" questions:** one line each, then the deciding difference (e.g. authentication = who you are;
 authorisation = what you may do).
@@ -255,6 +279,23 @@ user changes the record ID and reads another user's profile."
 
 **Eliminate** (remove the feature) · **Mitigate** (reduce likelihood or impact) · **Transfer** (insurer or provider;
 oversight stays with you) · **Accept** (with a reason and a named owner). 🧠 **"Every Mistake Teaches Answers."**
+
+### Prioritise, test the control, record residual risk ★★★
+
+💡 **Residual risk** *is the risk that remains after the control is in place. Someone with authority must accept it.*
+
+Score likelihood and impact from 1 (low) to 3 (high), multiply, and treat the highest first. Example for an online shop:
+
+| Threat                               | L × I before  | Control                     | Test that it works                                  | L × I after | Residual risk                       |
+|--------------------------------------|---------------|-----------------------------|-----------------------------------------------------|-------------|-------------------------------------|
+| Stranger uses the exposed admin API  | 3 × 3 = **9** | Require login and admin role | No session → 401; customer → 403; admin → works     | 1 × 3 = 3   | A stolen admin account still works  |
+| Customer changes an order ID         | 3 × 2 = **6** | Server-side ownership check | Lina requests Omar's order → refused; her own → works | 1 × 2 = 2   | A new route may miss the check      |
+| Huge uploads fill the storage        | 2 × 2 = **4** | Size limit and quota        | Oversized file → rejected; normal file → accepted   | 1 × 2 = 2   | Many accounts uploading together    |
+
+- **Explain each score** in a few words (exposed to the internet? easy to do? how much data?). The scores only help you
+  compare; they are not measurements.
+- **Test both ways:** the attack is refused **and** normal use still works.
+- **Record** the owner, the decision, the residual risk and a review date.
 
 ---
 
@@ -422,8 +463,7 @@ For a whole-disk image, also add the volume's starting offset.
 
 ### Timestamps: SI vs FN ★★★
 
-NTFS records four times: **created**, **modified** (content written), **MFT changed** (metadata changed) and **accessed
-** (may be delayed or switched off).
+NTFS records four times: **created**, **modified** (content written), **MFT changed** (metadata changed) and **accessed** (may be delayed or switched off).
 
 $STANDARD_INFORMATION (SI) holds the common timestamps, which software can set. $FILE_NAME (FN) holds a second set
 stored with the name, which updates differently and may lag. **A mismatch → investigate** (copy, restore, application
@@ -436,6 +476,19 @@ behaviour or tampering). It does not prove tampering.
 | **$MFT**        | Records, names, allocation state                                      | Unused records may lose content                 |
 | **$UsnJrnl:$J** | Which changes happened (rename = OLD_NAME + NEW_NAME, same reference) | **Not who or which process**; limited retention |
 | **$LogFile**    | File-system consistency and recovery                                  | Not a history of user actions                   |
+
+**Correlating records: a worked example** (all times UTC)
+
+| Time     | Source          | Record                                                           |
+|----------|-----------------|------------------------------------------------------------------|
+| 09:14:02 | Application log | `export.complete`, `report.csv`, account `report-service`        |
+| 09:16:00 | USN 984320      | `4128:7` RENAME_OLD_NAME `report.csv`                            |
+| 09:16:00 | USN 984416      | `4128:7` RENAME_NEW_NAME `cache.tmp`                             |
+
+- **Shows:** the same file (same reference `4128:7`, on the same volume) was renamed about two minutes after the export.
+  Equal times are ordered by USN.
+- **Does not show:** who renamed it, why, or that its content changed. A service account is not a person.
+- **Check next:** job details, cleanup settings, and process records (4688) around 09:16.
 
 **Deletion** only flips the record's in-use flag, removes the directory entry and frees the clusters in $Bitmap; the
 bytes are not wiped.
@@ -595,9 +648,25 @@ A **digital signature** shows who signed it and that it is unchanged, **not** th
 - Paying, deleting the malicious file or renaming extensions back does **not** remove the attacker or decrypt data.
 - **Forensics:** link the file to processes, accounts, network destinations and persistence.
 
+**Evidence of data theft.** Encryption does not prove theft, and a ransom note is only a claim. Look for:
+
+| Look for                                                       | Innocent explanation to rule out    |
+|----------------------------------------------------------------|-------------------------------------|
+| Large or unusual **outbound** transfers (firewall, proxy, DNS) | Scheduled backup or cloud sync      |
+| Many files read by one account in a short time                 | Search indexing, antivirus, reports |
+| Large archives (ZIP, RAR) created just before the transfer     | Normal packaging by staff           |
+| File-transfer tools or new cloud destinations                  | Approved IT tools                   |
+
+The case is stronger when these line up in UTC: files read → archive created → data sent. Bytes sent show **volume**,
+not which files left. No record is not proof of no theft: logging may have been off or expired.
+
 **Recovery order:** contain (isolate hosts) → find the entry route → remove persistence, reset credentials and end
 sessions → restore from a clean, tested backup → monitor. Restoring before closing the entry route invites a second
 attack.
+
+**Testing recovery:** restore to an **isolated** system → check the hashes or record counts → start the **whole
+service** (data, configuration and supporting systems) → sign in and complete a real task → record how long it took and
+how old the data was → fix any gaps and repeat. "Backup job succeeded" shows only that a copy was made.
 
 | Control                                       | Purpose                            |
 |-----------------------------------------------|------------------------------------|
@@ -812,6 +881,10 @@ The role check confirms *who* sent it, not that they *meant* to.
 **Defences:** a validated **CSRF token** (a secret value the other site cannot read), origin checks, and no state change
 on GET. SameSite is an extra layer.
 
+**How the token works:** the server creates a random token tied to the session → puts it in its own form → the browser
+sends it back with the request → the server compares it and refuses if it is missing or wrong. The other site can make
+the browser send the *cookie*, but it cannot read the *token*. XSS can, because that script runs inside your site.
+
 |                  | XSS                                         | CSRF                                      |
 |------------------|---------------------------------------------|-------------------------------------------|
 | **What happens** | Attacker's script runs **inside** your site | **Another** site sends a request to yours |
@@ -848,6 +921,22 @@ Owning a record does not give permission for every action on it: reading and ref
   emails and logs.
 - Status codes: **401** no valid session · **403** authenticated but refused · **409** conflict (e.g. a second refund).
 - **First American, 2019:** changing a document number exposed over 800 million images.
+
+**The checks in order** (pseudocode for a refund):
+
+```text
+POST /orders/{id}/refund
+  session = find valid session          none          → 401
+  CSRF token matches the session?       no            → 403
+  session.role == "support"?            no            → 403, log access_denied
+  order = find order by id (bound)      none          → 404
+  order already refunded?               yes           → 409
+  save refund + audit record in one transaction
+  return only { orderId, status }                     → 200
+any unexpected error                    → roll back, log the detail, return 500 + a reference
+```
+
+Every path that is not clearly allowed ends in a refusal: this is **failing closed**.
 
 ---
 
@@ -932,13 +1021,32 @@ Shell operators: `;` (run next anyway) · `&&` (run next if first succeeds) · `
 1. **Prefer a library** to a shell command (e.g. an image library instead of calling a converter).
 2. If a process is needed, **fix the executable** and pass **arguments individually** with the shell disabled (
    `shell=False`).
-3. **Keep `--` and validate the value** (e.g. as a hostname), so a value starting with `-` can't become an option (*
-   *option injection**).
+3. **Keep `--` and validate the value** (e.g. as a hostname), so a value starting with `-` can't become an option 
+   (**option injection**).
 4. **Constrain the worker:** non-root, limited files, timeouts, size limits; a failed job is not marked complete. These
    reduce impact but do **not** fix the injection.
 5. **Test:** a filename with spaces arrives as one argument; unsupported options are rejected; timeouts are handled.
 
 Same principle as SQL injection: **keep data apart from instructions.**
+
+### Safe file handling ★★★
+
+💡 **Path traversal:** *input such as `../../etc/passwd` makes the server open a file outside the intended folder. No shell
+is needed, so removing the shell does not fix it.*
+
+```text
+UNSAFE  open("/srv/reports/" + name)
+SAFE    name = allowed[reportId]                    not in the list      → refuse
+        path = resolve("/srv/reports/" + name)      outside /srv/reports → refuse
+        check this user may read this report        no                   → refuse
+        open(path)
+```
+
+**Uploads:** limit the size, allow only the types you need and check the content as well as the extension, give the file
+a **server-generated name**, and store it outside the web folder where it cannot run.
+
+**Test for failure:** try `../`, an absolute path, an oversized file, a wrong type and a timeout. Each must be refused
+cleanly, leave no half-finished file, and be logged.
 
 ---
 
@@ -953,7 +1061,8 @@ fixed.*
   permission is an offence (Ireland: Criminal Justice (Offences Relating to Information Systems) Act 2017).
 - **Scope:** assets, time window, permitted methods, exclusions, contacts, who can pause the test.
 - **Evidence:** a scanner alert is a **lead**, not a finding. Record what was confirmed and what is uncertain. Capture
-  enough to show impact, no more personal data than needed.
+  enough to show impact, no more personal data than needed. Note the UTC time, tester and steps, hash and encrypt the
+  files, limit who can open them, and delete them on the agreed date.
 - **Stop conditions:** if you reach data or systems outside the scope, stop, keep minimal evidence and tell the agreed
   contact.
 - **Report:** each finding states the affected asset, the observed condition, the evidence, the likely impact and the
@@ -1122,8 +1231,7 @@ cause, not proof.
 ### Logging and detection (Week 11 lab) ★★★
 
 **Log the events an investigator needs:** failed **and successful** logins, access denied (with the reason: not signed
-in, not staff), admin actions (price changes), password-reset requests. Each line answers **who, what, when, from where
-**; never a password or reset code.
+in, not staff), admin actions (price changes), password-reset requests. Each line answers **who, what, when, from where**; never a password or reset code.
 
 ![Trusting exactly one proxy versus trusting the whole header](diagrams/proxy-trust.svg)
 
