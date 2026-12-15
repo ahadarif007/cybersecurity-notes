@@ -111,3 +111,13 @@ Request: install https://github.com/cathrynlavery/diagram-design and replace the
 - Diagrams: risk-chain, defence-in-depth, hse-timeline, shostack-loop, system-model, ads-streams, evidence-timeline, ntfs-layout, deletion-recovery, response-path, safe-errors, timing-enumeration, leaked-secret, password-storage, session-sequence, csrf-flow, access-control, command-injection, pentest-lifecycle, ioc-chain, yara-tuning, detection-build, confusion-matrix, proxy-trust.
 - Not changed: figures inside `notes/*.md` (still text). Not committed.
 - **Follow-up (notes pages):** the `notes/` pages had no ASCII figures (only two code blocks in appendix A, kept as code); the earlier claim that they did was wrong. Added 4 new diagrams (sqli-anatomy, client-bypass, detector-evolution, yara-family; all pass self_check and verify_geometry) and placed 7 images: appendix A (sqli-anatomy replaces the 3-step list), appendix B (command-injection), appendix C (client-bypass above the bypass table), lab walkthroughs Week 11 (proxy-trust, detector-evolution) and Week 12 (yara-family), calculations (ntfs-layout). 28 diagrams in total; 31 image links, all resolve. last-minute-summary, final review sheet and written-practice left text-only for fast reading.
+
+### 2026-12-15: detail added to thin topics; PDF
+
+Request: check that important items have enough detail (Argon2id in particular); PDF copy of the README.
+
+- Compared the README with all 182 slides and the Week 6 lab code (`student/ex1`, `student/ex3`). Several starred topics existed only as a figure or one line.
+- **Topic 9 rewritten:** offline guessing threat, salt, Argon2id vs SHA-256, i/d/id variants, m/t/p settings, memory calculation, save and verify steps, record format (the old example had spaces that are not in the real format), limits, one-paragraph summary.
+- **Other topics expanded:** risk terms and HSE (1); Four Questions, STRIDE controls (2); entropy, ADS (3); file intake decisions (5); cluster calculations, file-system comparison, recovery (6); safe errors, enumeration, fail closed (7); recovery order, controls (8); session steps, cookies, CSRF, access-control levels (10); SQLi forms (11); safe vs unsafe command (12); example finding (13).
+- `README.pdf` is a generated copy of the README (pandoc + headless Chrome); rebuild it after README edits.
+- **Open:** InsecureUpload (Moodle, Notes section) is still unread and not in the notes. Not committed.

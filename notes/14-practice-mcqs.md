@@ -2,7 +2,8 @@
 
 # 14. Practice MCQs
 
-Questions marked **(select all that apply)** can have one or more correct answers. All the others have exactly one. Answer before you open each answer.
+Questions marked **(select all that apply)** can have one or more correct answers. All the others have exactly one.
+Answer before you open each answer.
 
 ## Foundations and threat modelling
 
@@ -125,7 +126,8 @@ Questions marked **(select all that apply)** can have one or more correct answer
 
 </details>
 
-**Q10.** A pixel value of 44 (`00101100`) carries one message bit with value 1 using LSB embedding. What is the new value?
+**Q10.** A pixel value of 44 (`00101100`) carries one message bit with value 1 using LSB embedding. What is the new
+value?
 
 - **A.** 43
 - **B.** 44
@@ -218,7 +220,8 @@ Questions marked **(select all that apply)** can have one or more correct answer
 
 </details>
 
-**Q17.** A build pipeline runs a downloaded script whose hash differs from the published one (the Codecov case). Which category fits *best*?
+**Q17.** A build pipeline runs a downloaded script whose hash differs from the published one (the Codecov case). Which
+category fits *best*?
 
 - **A.** A03 Software Supply Chain Failures
 - **B.** A08 Software or Data Integrity Failures
@@ -298,7 +301,8 @@ Questions marked **(select all that apply)** can have one or more correct answer
 
 </details>
 
-**Q23.** An upload named `report.pdf` starts with a ZIP signature. Which statements are true? **(select all that apply)**
+**Q23.** An upload named `report.pdf` starts with a ZIP signature. Which statements are true? **(select all that apply)
+**
 
 - **A.** The extension only states the type the file claims to be
 - **B.** The ZIP signature proves the file is malware
@@ -404,7 +408,8 @@ Questions marked **(select all that apply)** can have one or more correct answer
 
 </details>
 
-**Q31.** A file's runs are (start 120, length 2) and (start 900, length 1), with 4,096-byte clusters. Where is file byte 8,500?
+**Q31.** A file's runs are (start 120, length 2) and (start 900, length 1), with 4,096-byte clusters. Where is file byte
+8,500?
 
 - **A.** LCN 121, offset 308
 - **B.** LCN 900, offset 308
@@ -445,7 +450,8 @@ Questions marked **(select all that apply)** can have one or more correct answer
 
 ## Information disclosure
 
-**Q34.** A login page says "No account with that address" for unknown emails and "Password is incorrect" for known ones. What is this weakness?
+**Q34.** A login page says "No account with that address" for unknown emails and "Password is incorrect" for known ones.
+What is this weakness?
 
 - **A.** CWE-209 error-message exposure
 - **B.** CWE-204 user enumeration (response discrepancy)
@@ -471,7 +477,8 @@ Questions marked **(select all that apply)** can have one or more correct answer
 
 </details>
 
-**Q36.** A developer commits an API key, deletes it in the next commit and adds the file to `.gitignore`. Which actions are needed? **(select all that apply)**
+**Q36.** A developer commits an API key, deletes it in the next commit and adds the file to `.gitignore`. Which actions
+are needed? **(select all that apply)**
 
 - **A.** Revoke or rotate the key
 - **B.** Investigate how the key was used
@@ -497,7 +504,8 @@ Questions marked **(select all that apply)** can have one or more correct answer
 
 </details>
 
-**Q38.** A profile page shows only the name and course, but the JSON response also contains `recoveryToken`. What is the best fix?
+**Q38.** A profile page shows only the name and course, but the JSON response also contains `recoveryToken`. What is the
+best fix?
 
 - **A.** Hide the field with CSS
 - **B.** Return only the fields the client needs, decided on the server (a response contract)
@@ -737,7 +745,8 @@ Questions marked **(select all that apply)** can have one or more correct answer
 
 </details>
 
-**Q56.** A customer calls the refund endpoint directly, even though the refund button is hidden from customers. What is this failure?
+**Q56.** A customer calls the refund endpoint directly, even though the refund button is hidden from customers. What is
+this failure?
 
 - **A.** Horizontal (IDOR)
 - **B.** Vertical (broken function-level authorisation, API5)

@@ -2,7 +2,9 @@
 
 # Appendix D. Practice MCQs
 
-Questions on appendices [A](appendix-a-sql-injection.md), [B](appendix-b-os-command-injection.md) and [C](appendix-c-week-4-and-week-7-labs.md). Questions marked **(select all that apply)** can have one or more correct answers.
+Questions on appendices [A](appendix-a-sql-injection.md), [B](appendix-b-os-command-injection.md)
+and [C](appendix-c-week-4-and-week-7-labs.md). Questions marked **(select all that apply)** can have one or more correct
+answers.
 
 **D1.** How does `' OR 1=1 --` return every row from `WHERE department_id = 10 AND surname LIKE '%…%'`?
 
